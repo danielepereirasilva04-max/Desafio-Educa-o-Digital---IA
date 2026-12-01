@@ -413,8 +413,8 @@
     <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-auto">
         <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p>Introdução à Computação • Tecnologias na Sociedade do Futuro (Aulas 1, 2 e 4)</p>
-            <button id="btn-open-teacher-modal" type="button"
-                class="inline-flex items-center gap-1.5 text-slate-500 hover:text-violet-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+            <button id="btn-open-teacher-modal" type="button" onclick="abrirModalProfessor()"
+                class="inline-flex items-center gap-1.5 text-slate-600 hover:text-violet-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
                 <i class="fa-solid fa-lock text-[11px]"></i>
                 <span>Área do Professor</span>
             </button>
@@ -429,7 +429,7 @@
                     <i class="fa-solid fa-shield-halved text-violet-600"></i>
                     Acesso do Professor
                 </h3>
-                <button id="btn-close-login-modal" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+                <button id="btn-close-login-modal" type="button" onclick="fecharModalProfessor()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
@@ -437,9 +437,10 @@
                 Digite a senha de acesso para visualizar e exportar as respostas dos alunos.
                 <span class="block mt-1 font-semibold text-violet-700">Senha padrão: <code class="bg-violet-50 px-1.5 py-0.5 rounded border border-violet-200">prof123</code></span>
             </p>
-            <form id="teacher-login-form" class="space-y-4">
+            <form id="teacher-login-form" onsubmit="validarLoginProfessor(event)" class="space-y-4">
                 <input type="password" id="teacher-password-input" required placeholder="Digite a senha..."
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none text-sm">
+                <p id="teacher-login-error" class="hidden text-xs font-bold text-rose-600">Senha incorreta! Digite prof123.</p>
                 <button type="submit"
                     class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
                     Entrar no Painel
@@ -456,13 +457,55 @@
                     <h3 id="detail-modal-name" class="font-extrabold text-base">Detalhes do Aluno</h3>
                     <p id="detail-modal-meta" class="text-xs text-fuchsia-300"></p>
                 </div>
-                <button id="btn-close-detail-modal" type="button" class="text-slate-300 hover:text-white p-1 cursor-pointer">
+                <button id="btn-close-detail-modal" type="button" onclick="document.getElementById('modal-student-detail').classList.add('hidden')" class="text-slate-300 hover:text-white p-1 cursor-pointer">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
             <div id="detail-modal-body" class="p-6 overflow-y-auto space-y-2 text-xs sm:text-sm"></div>
         </div>
     </div>
+
+    <!-- Script dedicado para garantir abertura imediata da Área do Professor -->
+    <script>
+        function abrirModalProfessor() {
+            const modal = document.getElementById('modal-teacher-login');
+            const input = document.getElementById('teacher-password-input');
+            const err = document.getElementById('teacher-login-error');
+            if (err) err.classList.add('hidden');
+            if (input) input.value = "";
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(() => { if (input) input.focus(); }, 50);
+            }
+        }
+
+        function fecharModalProfessor() {
+            const modal = document.getElementById('modal-teacher-login');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function validarLoginProfessor(event) {
+            if (event) event.preventDefault();
+            const input = document.getElementById('teacher-password-input');
+            const err = document.getElementById('teacher-login-error');
+            const pwd = (input ? input.value : "").trim();
+
+            if (pwd === "prof123") {
+                if (err) err.classList.add('hidden');
+                fecharModalProfessor();
+                ['screen-start', 'screen-quiz', 'screen-result', 'screen-teacher'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+                const teacherScreen = document.getElementById('screen-teacher');
+                if (teacherScreen) teacherScreen.classList.remove('hidden');
+                if (typeof renderTeacherTable === 'function') renderTeacherTable();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                if (err) err.classList.remove('hidden');
+            }
+        }
+    </script>
 
     <!-- ========================================================= -->
     <!-- SCRIPT PRINCIPAL (AULAS 1, 2 E 4 - COMPUTAÇÃO E IA)       -->
