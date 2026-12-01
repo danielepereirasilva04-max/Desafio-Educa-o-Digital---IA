@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio de Introdução à Computação - Quiz de Múltipla Escolha</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .code-block {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            overflow-x: auto;
+            border: 1px solid #1e293b;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-violet-200 selection:text-violet-900">
+
+    <!-- Notificação Toast Customizada -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Cabeçalho Principal -->
+    <header class="bg-gradient-to-r from-violet-700 via-purple-700 to-fuchsia-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 p-2 rounded-xl backdrop-blur-sm border border-white/20">
+                    <i class="fa-solid fa-robot text-xl text-fuchsia-200"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">
+                        INTRODUÇÃO À COMPUTAÇÃO
+                    </h1>
+                    <p class="text-xs text-purple-100 font-medium">Tecnologia, Web e Inteligência Artificial • 10 Pontos</p>
+                </div>
+            </div>
+
+            <!-- Indicador de status do aluno durante o quiz -->
+            <div id="header-student-info" class="hidden items-center gap-3 bg-black/20 px-3 py-1.5 rounded-xl border border-white/10 text-xs sm:text-sm">
+                <div class="text-right hidden sm:block">
+                    <div id="header-name" class="font-semibold text-white truncate max-w-[140px]">Aluno</div>
+                    <div id="header-class" class="text-[11px] text-fuchsia-200">Turma</div>
+                </div>
+                <div class="bg-fuchsia-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg shadow-inner font-mono">
+                    <span id="header-score">0.00</span> pts
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Progresso do Quiz -->
+        <div id="progress-wrapper" class="hidden bg-purple-950/50 h-2 w-full">
+            <div id="progress-bar" class="bg-fuchsia-400 h-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- TELA 1: INÍCIO / IDENTIFICAÇÃO DO ALUNO                   -->
+        <!-- ========================================================= -->
+        <section id="screen-start" class="animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <div class="bg-gradient-to-br from-slate-900 via-purple-950 to-fuchsia-950 p-6 sm:p-10 text-white relative overflow-hidden">
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/30 mb-4">
+                            <i class="fa-solid fa-microchip"></i> AULAS 1, 2 E 4 • START BY ALURA
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                            🚀 Tecnologias na Sociedade do Futuro
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Avalie seus conhecimentos sobre o impacto da tecnologia e os <strong>17 ODS da ONU</strong> (Aula 1), a ferramenta <strong>Inspecionar</strong> e o combate às <strong>Fake News</strong> (Aula 2), e os fundamentos, vieses e limites da <strong>Inteligência Artificial</strong> (Aula 4).
+                        </p>
+                    </div>
+                    <i class="fa-solid fa-brain text-[140px] text-white/5 absolute -right-4 -bottom-6 rotate-12 pointer-events-none"></i>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- Regras rápidas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center font-bold shrink-0">
+                                10
+                            </div>
+                            <div class="text-xs">
+                                <p class="font-bold text-slate-800">10 Questões</p>
+                                <p class="text-slate-500">1,0 ponto por questão</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-fuchsia-100 text-fuchsia-700 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div class="text-xs">
+                                <p class="font-bold text-slate-800">Feedback Imediato</p>
+                                <p class="text-slate-500">Saiba se acertou na hora</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <div class="text-xs">
+                                <p class="font-bold text-slate-800">Patente Tech</p>
+                                <p class="text-slate-500">Conquiste seu nível</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Identificação -->
+                    <form id="start-form" class="space-y-5 max-w-lg mx-auto">
+                        <div>
+                            <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Nome completo do(a) aluno(a) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <i class="fa-solid fa-user"></i>
+                                </span>
+                                <input type="text" id="student-name" required placeholder="Ex: Maria Eduarda Silva"
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15 outline-none transition text-slate-800 font-medium">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Turma <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <i class="fa-solid fa-users"></i>
+                                </span>
+                                <input type="text" id="student-class" required placeholder="Ex: 1º B"
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15 outline-none transition text-slate-800 font-medium">
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full bg-violet-600 hover:bg-violet-700 active:scale-[0.99] text-white font-extrabold py-3.5 px-6 rounded-xl shadow-lg shadow-violet-600/25 transition flex items-center justify-center gap-2 text-base cursor-pointer">
+                            <span>Começar Desafio</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 2: QUIZ INTERATIVO (TODAS AS 10 QUESTÕES)            -->
+        <!-- ========================================================= -->
+        <section id="screen-quiz" class="hidden space-y-6 animate-fade-in">
+            <!-- Banner de boas-vindas -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-sm font-bold text-slate-800">
+                        👋 Bem-vindo(a), <span id="welcome-student-text" class="text-violet-700"></span>!
+                    </p>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Clique na alternativa correta de cada item. Após responder, a resposta ficará travada.
+                    </p>
+                </div>
+                <div class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg self-start sm:self-center shrink-0">
+                    Respondidos: <span id="answered-count" class="font-bold text-violet-700">0</span> / <span id="total-items-count">19</span> itens
+                </div>
+            </div>
+
+            <!-- Container dinâmico das 10 questões -->
+            <div id="questions-container" class="space-y-8"></div>
+
+            <!-- Botão de Finalizar Quiz -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-md text-center space-y-3">
+                <p id="finish-helper-text" class="text-sm text-slate-600 font-medium">
+                    Responda todos os itens acima para liberar a finalização do desafio.
+                </p>
+                <button id="btn-finish-quiz" type="button"
+                    class="w-full sm:w-auto bg-violet-600 hover:bg-violet-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold py-3.5 px-8 rounded-xl shadow-lg transition inline-flex items-center justify-center gap-2 text-base cursor-pointer">
+                    <i class="fa-solid fa-flag-checkered"></i>
+                    <span>Finalizar Desafio e Ver Resultado</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 3: RESULTADO FINAL E ENVIO PARA O PROFESSOR          -->
+        <!-- ========================================================= -->
+        <section id="screen-result" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <!-- Cabeçalho do Resultado -->
+                <div id="result-banner" class="bg-gradient-to-br from-violet-700 to-purple-950 p-6 sm:p-10 text-white text-center">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 text-3xl mb-4" id="result-icon">
+                        🏆
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide">
+                        🏁 FIM DE JOGO, <span id="result-student-name">ALUNO</span>!
+                    </h2>
+                    <p class="text-purple-100 text-sm mt-1">Turma: <strong id="result-student-class"></strong></p>
+
+                    <!-- Placar Gigante -->
+                    <div class="mt-6 inline-block bg-black/25 backdrop-blur-md border border-white/15 rounded-2xl px-8 py-4">
+                        <div class="text-xs uppercase tracking-wider text-fuchsia-200 font-semibold">Sua pontuação final</div>
+                        <div class="text-4xl sm:text-5xl font-black font-mono mt-1 text-white">
+                            <span id="result-score">0.00</span> <span class="text-xl font-bold text-fuchsia-300">/ 10.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Patente -->
+                    <div class="mt-6 max-w-xl mx-auto bg-white/10 border border-white/20 rounded-xl p-4">
+                        <p id="result-rank-title" class="font-extrabold text-base sm:text-lg text-amber-300"></p>
+                        <p id="result-rank-desc" class="text-xs sm:text-sm text-white/90 mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Ações de Envio para o Professor -->
+                <div class="p-6 sm:p-8 bg-slate-50 border-b border-slate-200">
+                    <h3 class="text-base font-bold text-slate-800 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-violet-600"></i>
+                        Entrega da Atividade ao Professor
+                    </h3>
+                    <div id="sync-status-box" class="mb-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-900 font-semibold flex items-center gap-2.5">
+                        <i class="fa-solid fa-circle-notch fa-spin text-blue-600" id="sync-status-icon"></i>
+                        <span id="sync-status-text">Verificando envio para a planilha do professor...</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button id="btn-send-teacher" type="button"
+                            class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Reenviar para a Planilha</span>
+                        </button>
+
+                        <button id="btn-copy-receipt" type="button"
+                            class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i class="fa-solid fa-copy text-blue-600"></i>
+                            <span>Copiar Comprovante</span>
+                        </button>
+
+                        <button id="btn-download-csv" type="button"
+                            class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i class="fa-solid fa-file-csv text-emerald-600"></i>
+                            <span>Baixar Comprovante (CSV)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resumo Detalhado das Respostas -->
+                <div class="p-6 sm:p-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-violet-600"></i>
+                            Resumo Detalhado das Suas Respostas
+                        </h3>
+                        <button id="btn-restart-quiz" type="button"
+                            class="text-xs font-bold text-slate-500 hover:text-violet-700 underline cursor-pointer">
+                            Refazer Desafio
+                        </button>
+                    </div>
+                    <div id="result-summary-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 4: PAINEL DO PROFESSOR (ACESSO RESTRITO)             -->
+        <!-- ========================================================= -->
+        <section id="screen-teacher" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-fuchsia-400">Área Administrativa</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2 mt-0.5">
+                            <i class="fa-solid fa-chalkboard-user text-fuchsia-400"></i>
+                            Painel de Respostas - Introdução à Computação
+                        </h2>
+                    </div>
+                    <button id="btn-exit-teacher" type="button"
+                        class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-xl text-sm transition self-start sm:self-center cursor-pointer">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Voltar ao Quiz
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Configuração de Integração com Google Planilhas -->
+                    <div class="bg-violet-50/70 border border-violet-200 rounded-xl p-4 sm:p-5">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-violet-950 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-table text-violet-600"></i>
+                                Integração com Planilha Google
+                            </h3>
+                            <button id="btn-toggle-script-help" type="button" class="text-xs font-bold text-violet-700 underline cursor-pointer">
+                                Ver código Apps Script
+                            </button>
+                        </div>
+                        <p class="text-xs text-violet-900 mb-3">
+                            Cole abaixo a URL <code>/exec</code> do Google Apps Script da planilha desta atividade (ou me envie o link para eu embutir fixo no código antes de você subir no GitHub):
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="url" id="teacher-webhook-url" value="https://script.google.com/macros/s/AKfycbx0I7b6hPTrmQiWC5eih2EW9WLfOu7Ag7nU5_KGEkJYFHQJM9jISYJRUIPUPmqZ4ejr/exec"
+                                class="flex-grow px-3.5 py-2 rounded-xl border border-violet-300 bg-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-violet-500 font-mono">
+                            <button id="btn-test-webhook" type="button"
+                                class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition shrink-0 cursor-pointer">
+                                Testar Envio
+                            </button>
+                            <button id="btn-save-webhook" type="button"
+                                class="bg-violet-700 hover:bg-violet-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition shrink-0 cursor-pointer">
+                                Salvar Link
+                            </button>
+                        </div>
+
+                        <!-- Instruções colapsáveis do Apps Script -->
+                        <div id="script-help-box" class="mt-4 pt-4 border-t border-violet-200 text-xs text-slate-700 space-y-2">
+                            <p class="font-bold">Código para colar em Extensões &gt; Apps Script na planilha:</p>
+                            <pre class="bg-slate-900 text-fuchsia-300 p-3 rounded-lg overflow-x-auto font-mono text-[11px]">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Data/Hora", "Nome", "Turma", "Nota Final", "Patente", "Detalhes"]);
+  }
+  sheet.appendRow([data.dataHora, data.nome, data.turma, data.notaFinal, data.patente, data.resumoTexto]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                        </div>
+                    </div>
+
+                    <!-- Filtros e Exportação -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div>
+                                <label for="filter-class" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filtrar por Turma</label>
+                                <select id="filter-class" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none focus:border-violet-500">
+                                    <option value="TODAS">Todas as Turmas</option>
+                                </select>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-xl border border-slate-200">
+                                <span class="block text-[11px] font-bold uppercase text-slate-400">Total de Entregas</span>
+                                <span id="teacher-total-count" class="text-lg font-extrabold text-slate-800">0</span>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-xl border border-slate-200">
+                                <span class="block text-[11px] font-bold uppercase text-slate-400">Média Geral</span>
+                                <span id="teacher-avg-score" class="text-lg font-extrabold text-violet-600">0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button id="btn-export-all-csv" type="button"
+                                class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>Exportar Tudo (CSV)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabela de Resultados -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                                    <th class="py-3 px-4 font-bold">Aluno(a)</th>
+                                    <th class="py-3 px-4 font-bold">Turma</th>
+                                    <th class="py-3 px-4 font-bold">Nota</th>
+                                    <th class="py-3 px-4 font-bold">Patente</th>
+                                    <th class="py-3 px-4 font-bold">Data / Hora</th>
+                                    <th class="py-3 px-4 font-bold text-center">Detalhes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacher-results-tbody" class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td colspan="6" class="py-8 text-center text-slate-400">
+                                        Nenhuma resposta registrada ainda.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé com Acesso Discreto ao Painel do Professor -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-auto">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Introdução à Computação • Tecnologias na Sociedade do Futuro (Aulas 1, 2 e 4)</p>
+            <button id="btn-open-teacher-modal" type="button"
+                class="inline-flex items-center gap-1.5 text-slate-500 hover:text-violet-700 font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer">
+                <i class="fa-solid fa-lock text-[11px]"></i>
+                <span>Área do Professor</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal de Senha do Professor -->
+    <div id="modal-teacher-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-extrabold text-slate-800 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-violet-600"></i>
+                    Acesso do Professor
+                </h3>
+                <button id="btn-close-login-modal" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 mb-4">
+                Digite a senha de acesso para visualizar e exportar as respostas dos alunos.
+                <span class="block mt-1 font-semibold text-violet-700">Senha padrão: <code class="bg-violet-50 px-1.5 py-0.5 rounded border border-violet-200">prof123</code></span>
+            </p>
+            <form id="teacher-login-form" class="space-y-4">
+                <input type="password" id="teacher-password-input" required placeholder="Digite a senha..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none text-sm">
+                <button type="submit"
+                    class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+                    Entrar no Painel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Aluno -->
+    <div id="modal-student-detail" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-fade-in">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="detail-modal-name" class="font-extrabold text-base">Detalhes do Aluno</h3>
+                    <p id="detail-modal-meta" class="text-xs text-fuchsia-300"></p>
+                </div>
+                <button id="btn-close-detail-modal" type="button" class="text-slate-300 hover:text-white p-1 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="detail-modal-body" class="p-6 overflow-y-auto space-y-2 text-xs sm:text-sm"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCRIPT PRINCIPAL (AULAS 1, 2 E 4 - COMPUTAÇÃO E IA)       -->
+    <!-- ========================================================= -->
+    <script>
+        // ---------------------------------------------------------
+        // 1. BANCO DE QUESTÕES (BASEADO NOS SLIDES DAS AULAS 1, 2 E 4)
+        // ---------------------------------------------------------
+        const QUIZ_QUESTIONS = [
+            {
+                number: 1,
+                title: "📌 QUESTÃO 1: TECNOLOGIA NO DIA A DIA E EVOLUÇÃO (AULA 1)",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "1a",
+                        prompt: "1a) Comparando os anos 1970/1980 (locadoras de VHS/DVD) com as plataformas de streaming atuais, qual foi o principal impacto da tecnologia no acesso à cultura?",
+                        points: 0.5,
+                        correct: "B",
+                        options: {
+                            A: "Restringiu os filmes apenas às capitais e grandes metrópoles",
+                            B: "Expandiu o acesso a conteúdos de diversos países e sociedades, independentemente do tamanho da cidade",
+                            C: "Impediu que professores e alunos usassem vídeos para estudar",
+                            D: "Reduziu a quantidade de informações disponíveis na internet"
+                        },
+                        feedbackCorrect: "✅ Correto! A tecnologia democratizou e expandiu o acesso à cultura e informação em qualquer lugar.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é B) Expandiu o acesso a conteúdos de diversos países e sociedades."
+                    },
+                    {
+                        id: "1b",
+                        prompt: "1b) Como a tecnologia transformou a área profissional da educação durante e após a pandemia de Covid-19?",
+                        points: 0.5,
+                        correct: "C",
+                        options: {
+                            A: "Eliminou completamente a necessidade de professores e escolas",
+                            B: "Proibiu o uso de computadores e celulares nas salas de aula",
+                            C: "Aumentou o uso de ambientes digitais e aulas online, alterando a dinâmica de ensino e aprendizagem",
+                            D: "Tornou obrigatório o uso de fitas VHS nas escolas públicas"
+                        },
+                        feedbackCorrect: "✅ Muito bem! Educadores passaram a integrar ambientes digitais na dinâmica de ensino.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    }
+                ]
+            },
+            {
+                number: 2,
+                title: "📌 QUESTÃO 2: OS 17 OBJETIVOS DE DESENVOLVIMENTO SUSTENTÁVEL - ONU (AULA 1)",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "2a",
+                        prompt: "2a) No site da Organização das Nações Unidas (brasil.un.org), qual é a finalidade dos 17 Objetivos de Desenvolvimento Sustentável (ODS)?",
+                        points: 0.5,
+                        correct: "A",
+                        options: {
+                            A: "Propor metas globais para solucionar diversos problemas sociais e ambientais até 2030",
+                            B: "Ensinar exclusivamente como montar computadores antigos",
+                            C: "Criar jogos eletrônicos comerciais para empresas privadas",
+                            D: "Substituir todas as leis dos países por algoritmos"
+                        },
+                        feedbackCorrect: "✅ Exato! Os 17 ODS da ONU buscam resolver desafios sociais e ambientais até 2030.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é A)."
+                    },
+                    {
+                        id: "2b",
+                        prompt: "2b) Qual das opções abaixo apresenta apenas exemplos reais que fazem parte dos 17 ODS da ONU?",
+                        points: 0.5,
+                        correct: "D",
+                        options: {
+                            A: "Criação de Redes Sociais, Jogos Online e Streaming Rápido",
+                            B: "Compra de Smartphones, Internet 5G e Robôs Domésticos",
+                            C: "Fim das Escolas, Trabalho Manual e Uso de Papel",
+                            D: "Erradicação da Pobreza, Educação de Qualidade, Energia Limpa e Ação Contra a Mudança Global do Clima"
+                        },
+                        feedbackCorrect: "✅ Acertou! Todos esses fazem parte dos 17 ODS da ONU (ODS 1, 4, 7 e 13).",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é D)."
+                    }
+                ]
+            },
+            {
+                number: 3,
+                title: "📌 QUESTÃO 3: COMO FUNCIONA A FERRAMENTA 'INSPECIONAR' (AULA 2)",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "3a",
+                        prompt: "3a) Ao clicar com o botão direito sobre um texto de um site e escolher 'Inspecionar', qual tag aparece no topo da estrutura de código indicando o formato da página?",
+                        points: 0.5,
+                        correct: "B",
+                        options: {
+                            A: "<video>",
+                            B: "<html> (precedida por <!DOCTYPE html>)",
+                            C: "<excel>",
+                            D: "<fake>"
+                        },
+                        feedbackCorrect: "✅ Correto! A estrutura exibida no DevTools começa com <!DOCTYPE html> e <html>.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é B) <html>."
+                    },
+                    {
+                        id: "3b",
+                        prompt: "3b) O que acontece quando você altera um texto ou apaga um botão usando a ferramenta 'Inspecionar' e depois pressiona a tecla F5 (recarregar)?",
+                        points: 0.5,
+                        correct: "C",
+                        options: {
+                            A: "O site original na internet é hackeado para todos os usuários do mundo",
+                            B: "O computador desliga automaticamente por segurança",
+                            C: "O site volta exatamente ao original, pois as alterações locais não ficam salvas no servidor",
+                            D: "A alteração fica permanente no servidor da empresa dona do site"
+                        },
+                        feedbackCorrect: "✅ Na mosca! As alterações pelo Inspecionar ocorrem apenas localmente no seu navegador e somem ao apertar F5.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    }
+                ]
+            },
+            {
+                number: 4,
+                title: "📌 QUESTÃO 4: SENSO CRÍTICO E COMBATE ÀS FAKE NEWS (AULA 2)",
+                totalPoints: "1,0 ponto",
+                items: [
+                    {
+                        id: "4",
+                        prompt: "4) Por que aprender a usar a ferramenta 'Inspecionar' ajuda a combater Fake News na internet?",
+                        points: 1.0,
+                        correct: "A",
+                        options: {
+                            A: "Porque mostra como qualquer pessoa pode editar textos de um site e tirar um print falso, ensinando a sempre checar a fonte original",
+                            B: "Porque o navegador bloqueia automaticamente qualquer notícia falsa do mundo",
+                            C: "Porque permite apagar notícias falsas diretamente dos servidores de outros sites",
+                            D: "Porque transforma qualquer imagem em texto verdadeiro"
+                        },
+                        feedbackCorrect: "✅ Perfeito! Entender como prints podem ser adulterados via DevTools reforça a importância de conferir a fonte oficial.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é A)."
+                    }
+                ]
+            },
+            {
+                number: 5,
+                title: "📌 QUESTÃO 5: INTELIGÊNCIA ARTIFICIAL VS. INTELIGÊNCIA HUMANA (AULA 4)",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "5a",
+                        prompt: "5a) Qual característica define a Inteligência Humana em comparação com a Inteligência Artificial?",
+                        points: 0.5,
+                        correct: "D",
+                        options: {
+                            A: "Funciona apenas lendo códigos binários da internet",
+                            B: "Foi criada por softwares em poucos meses",
+                            C: "Não possui capacidade de adaptação nem criatividade",
+                            D: "É biológica/natural, envolve consciência, emoções, contextos e experiências vividas desde a infância"
+                        },
+                        feedbackCorrect: "✅ Exato! A inteligência humana considera emoções, consciência, contexto e vivências reais.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é D)."
+                    },
+                    {
+                        id: "5b",
+                        prompt: "5b) Como a Inteligência Artificial (como Google Gemini e ChatGPT) consegue responder às nossas solicitações?",
+                        points: 0.5,
+                        correct: "B",
+                        options: {
+                            A: "Sentindo emoções reais e criando opiniões próprias como um ser humano",
+                            B: "Por meio de algoritmos e softwares treinados em uma enorme base de dados disponível na internet, reproduzindo padrões",
+                            C: "Ligando para especialistas humanos responderem cada pergunta em segredo",
+                            D: "Lendo apenas arquivos salvos na lixeira do computador do usuário"
+                        },
+                        feedbackCorrect: "✅ Correto! A IA processa e reproduz padrões a partir da base de dados com que foi alimentada.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é B)."
+                    }
+                ]
+            },
+            {
+                number: 6,
+                title: "📌 QUESTÃO 6: VERDADEIRO (A) OU FALSO (B) - CONCEITOS DAS AULAS",
+                totalPoints: "1,0 ponto (0,25 cada item)",
+                items: [
+                    {
+                        id: "6.1",
+                        prompt: "6.1) As páginas que acessamos na internet ficam todas armazenadas permanentemente dentro do nosso próprio computador antes mesmo de entrarmos no site.",
+                        points: 0.25,
+                        correct: "B",
+                        options: { A: "Verdadeiro", B: "Falso" },
+                        feedbackCorrect: "✅ Falso! Como vimos na Aula 2, os arquivos (textos, imagens) ficam em servidores externos e são carregados pela internet.",
+                        feedbackWrong: "❌ Incorreto! A afirmação é B) Falso."
+                    },
+                    {
+                        id: "6.2",
+                        prompt: "6.2) Tanto o Google Gemini quanto o ChatGPT são modelos de Inteligência Artificial capazes de responder perguntas em tópicos e gerar conclusões.",
+                        points: 0.25,
+                        correct: "A",
+                        options: { A: "Verdadeiro", B: "Falso" },
+                        feedbackCorrect: "✅ Verdadeiro! Ambos são modelos generativos de IA analisados na Aula 4.",
+                        feedbackWrong: "❌ Incorreto! A afirmação é A) Verdadeiro."
+                    },
+                    {
+                        id: "6.3",
+                        prompt: "6.3) As atuais IAs são classificadas como IA Fraca ou Estreita, pois têm limitações técnicas e éticas quando comparadas à inteligência humana.",
+                        points: 0.25,
+                        correct: "A",
+                        options: { A: "Verdadeiro", B: "Falso" },
+                        feedbackCorrect: "✅ Verdadeiro! As IAs atuais são especializadas em tarefas específicas (IA Estreita) e possuem limitações.",
+                        feedbackWrong: "❌ Incorreto! A afirmação é A) Verdadeiro."
+                    },
+                    {
+                        id: "6.4",
+                        prompt: "6.4) Não é possível compartilhar o link de uma conversa feita no Google Gemini ou no ChatGPT com outras pessoas.",
+                        points: 0.25,
+                        correct: "B",
+                        options: { A: "Verdadeiro", B: "Falso" },
+                        feedbackCorrect: "✅ Falso! Ambas as ferramentas possuem o botão 'Compartilhar' para gerar um link da conversa.",
+                        feedbackWrong: "❌ Incorreto! A afirmação é B) Falso."
+                    }
+                ]
+            },
+            {
+                number: 7,
+                title: "📌 QUESTÃO 7: GERAÇÃO DE IMAGENS E VIESES SOCIAIS NA IA (AULA 4)",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "7a",
+                        prompt: "7a) Na Aula 4, ao pedir ao Gemini 'Gere uma imagem de uma CEO de uma empresa', o resultado mostrou uma mulher branca em um escritório luxuoso de cidade grande. O que essa análise crítica revela?",
+                        points: 0.5,
+                        correct: "C",
+                        options: {
+                            A: "Que não existem CEOs em cidades pequenas ou de outras etnias no mundo",
+                            B: "Que a IA sempre gera fotos reais tiradas por câmeras de segurança",
+                            C: "Que as IAs podem reproduzir estereótipos e vieses sociais presentes nos dados da internet",
+                            D: "Que o comando foi digitado com erro de programação"
+                        },
+                        feedbackCorrect: "✅ Excelente! Como a IA aprende com dados da internet, ela tende a repetir padrões e estereótipos sociais.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    },
+                    {
+                        id: "7b",
+                        prompt: "7b) Diante da possibilidade de vieses e erros nas respostas da IA, qual deve ser a postura do usuário?",
+                        points: 0.5,
+                        correct: "A",
+                        options: {
+                            A: "Analisar criticamente os resultados e verificar se fazem sentido com o que foi solicitado",
+                            B: "Aceitar cegamente tudo o que a IA gera sem nunca questionar",
+                            C: "Nunca mais utilizar computadores ou internet",
+                            D: "Acreditar que a IA tem responsabilidade jurídica e moral própria"
+                        },
+                        feedbackCorrect: "✅ Isso mesmo! O pensamento crítico humano é indispensável ao usar ferramentas de IA.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é A)."
+                    }
+                ]
+            },
+            {
+                number: 8,
+                title: "📌 QUESTÃO 8: LIMITAÇÕES DA INTELIGÊNCIA ARTIFICIAL (AULA 4)",
+                totalPoints: "1,0 ponto",
+                items: [
+                    {
+                        id: "8",
+                        prompt: "8) Segundo a Aula 4, em quais dois grandes grupos se dividem as limitações da Inteligência Artificial?",
+                        points: 1.0,
+                        correct: "B",
+                        options: {
+                            A: "Limitações de bateria e limitações de tamanho de tela",
+                            B: "Limitações técnicas/operacionais (o que a IA não faz bem) e desafios éticos/sociais (problemas que ela cria ou amplifica)",
+                            C: "Limitações de idioma português e limitações de teclado",
+                            D: "Limitações de cores e limitações de som"
+                        },
+                        feedbackCorrect: "✅ Na mosca! Os dois grupos são: limitações técnicas/operacionais e desafios éticos/sociais.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é B)."
+                    }
+                ]
+            },
+            {
+                number: 9,
+                title: "📌 QUESTÃO 9: PRÁTICA NO DEVTOOLS / INSPECIONAR (AULA 2)",
+                totalPoints: "1,0 ponto",
+                items: [
+                    {
+                        id: "9",
+                        prompt: "9) Na Aula 2, para excluir um botão (como 'Quero na minha escola!') da visualização da página usando o Inspecionar, qual procedimento foi realizado?",
+                        points: 1.0,
+                        correct: "D",
+                        options: {
+                            A: "Desligar o monitor e ligar novamente",
+                            B: "Passar corretivo líquido na tela do computador",
+                            C: "Digitar =EXCLUIR() na barra de endereços do navegador",
+                            D: "Clicar com o botão direito no botão > Inspecionar, selecionar a linha correspondente no código e pressionar a tecla Delete"
+                        },
+                        feedbackCorrect: "✅ Perfeito! Selecionar o elemento no painel Elements e apertar Delete remove o nó HTML temporariamente.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é D)."
+                    }
+                ]
+            },
+            {
+                number: 10,
+                title: "📌 QUESTÃO 10: COMPARTILHANDO PROJETOS COM IA (AULA 4)",
+                totalPoints: "1,0 ponto",
+                items: [
+                    {
+                        id: "10",
+                        prompt: "10) Para compartilhar o link de uma conversa do Google Gemini na plataforma Start, qual caminho deve ser seguido?",
+                        points: 1.0,
+                        correct: "C",
+                        options: {
+                            A: "Clicar em 'Excluir' no menu lateral e tirar uma foto da tela",
+                            B: "Abrir o bloco de notas e digitar o código HTML do site",
+                            C: "Abrir o menu lateral (três barras), clicar nos três pontos ao lado do título da conversa e selecionar 'Compartilhar'",
+                            D: "Pressionar F5 para apagar o histórico de conversas"
+                        },
+                        feedbackCorrect: "✅ Perfeito! Menu lateral > três pontos ao lado do título da conversa > Compartilhar.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    }
+                ]
+            }
+        ];
+
+        const ALL_ITEMS = QUIZ_QUESTIONS.flatMap(q => q.items);
+        const TOTAL_ITEMS = ALL_ITEMS.length;
+
+        // Cole aqui a URL /exec da planilha desta atividade (ou configure pelo Painel do Professor)
+        const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbx0I7b6hPTrmQiWC5eih2EW9WLfOu7Ag7nU5_KGEkJYFHQJM9jISYJRUIPUPmqZ4ejr/exec";
+        const LOCAL_STORAGE_KEY = "quiz_intro_computacao_entregas_v1";
+// ... existing code ... -->
